@@ -1,0 +1,935 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-royal-950: #061739;
+  --color-royal-900: #0B2559;
+  --color-royal-800: #11357E;
+  --color-royal-700: #1849A9;
+  --color-royal-600: #1D5BD6;
+  --color-royal-500: #2F74F0;
+  --color-royal-100: #E8F0FE;
+  --color-royal-50: #F4F8FF;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #0f172a;
+    background-color: #ffffff;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-royal-600);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.bg-architectural-grid {
+  background-image:
+    linear-gradient(to right, rgba(24, 73, 169, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 73, 169, 0.055) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.bg-architectural-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Refined navigation underline micro-interaction */
+.nav-link-underline {
+  position: relative;
+}
+
+.nav-link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 2px;
+  border-radius: 9999px;
+  background-color: var(--color-royal-700);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-link-underline:hover::after,
+.nav-link-underline[data-active="true"]::after {
+  transform: scaleX(1);
+}
+
+/* Tactile 3D spatial elevation for portfolio & feature cards */
+.card-3d {
+  box-shadow:
+    0 1px 2px rgba(11, 37, 89, 0.04),
+    0 10px 28px -12px rgba(11, 37, 89, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition:
+    transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.22s ease;
+}
+
+.card-3d:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 6px 14px rgba(11, 37, 89, 0.06),
+    0 24px 48px -16px rgba(17, 53, 126, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.stage-3d {
+  box-shadow:
+    0 24px 60px -20px rgba(6, 23, 57, 0.28),
+    0 8px 20px -10px rgba(24, 73, 169, 0.14);
+}
+
+/* Perspective wrapper for interactive 3D scenes */
+.scene-3d-stage {
+  perspective: 1100px;
+}
+
+.scene-3d-card {
+  transform-style: preserve-3d;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+/* Silky 4-point continuous figure-flow for 3D Isometric illustrations (no hard stops or wobble) */
+@keyframes isoFloat {
+  0% {
+    transform: translate3d(0px, -6px, 0) scale(1.06);
+  }
+  25% {
+    transform: translate3d(8px, 0px, 0) scale(1.075);
+  }
+  50% {
+    transform: translate3d(0px, 6px, 0) scale(1.085);
+  }
+  75% {
+    transform: translate3d(-8px, 0px, 0) scale(1.07);
+  }
+  100% {
+    transform: translate3d(0px, -6px, 0) scale(1.06);
+  }
+}
+
+.animate-iso-float {
+  animation: isoFloat 12s linear infinite;
+  will-change: transform;
+}
+
+/* Silky continuous orbital camera glide for editorial & corporate photographs */
+@keyframes photoFlow {
+  0% {
+    transform: translate3d(-1.4%, -0.7%, 0) scale(1.07);
+  }
+  25% {
+    transform: translate3d(1.2%, -0.9%, 0) scale(1.095);
+  }
+  50% {
+    transform: translate3d(1.6%, 0.7%, 0) scale(1.11);
+  }
+  75% {
+    transform: translate3d(-1.1%, 0.8%, 0) scale(1.085);
+  }
+  100% {
+    transform: translate3d(-1.4%, -0.7%, 0) scale(1.07);
+  }
+}
+
+.animate-photo-flow {
+  animation: photoFlow 16s linear infinite;
+  will-change: transform;
+}
+
+/* Gentle continuous specular light sheen gliding softly across visuals */
+@keyframes silkSheen {
+  0% {
+    transform: translate3d(-130%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.22;
+  }
+  55% {
+    opacity: 0.16;
+  }
+  100% {
+    transform: translate3d(230%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.animate-silk-sheen {
+  animation: silkSheen 9.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Subtle ambient background drift for Hero lighting */
+@keyframes heroOrbDrift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(16px, -12px, 0) scale(1.04);
+  }
+  66% {
+    transform: translate3d(-10px, 8px, 0) scale(1.02);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-hero-orb {
+  animation: heroOrbDrift 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-hero-orb-slow {
+  animation: heroOrbDrift 20s ease-in-out infinite reverse;
+  will-change: transform;
+}
+
+/* ── Silky Realistic 3D Object Animations (GPU-composited) ── */
+
+/* AVG Courier: smooth continuous glide along diagonal road path */
+@keyframes courierDrive {
+  0% {
+    transform: translate3d(8px, -4px, 0) scale(1.065);
+  }
+  25% {
+    transform: translate3d(0px, -1px, 0) scale(1.078);
+  }
+  50% {
+    transform: translate3d(-9px, 4px, 0) scale(1.088);
+  }
+  75% {
+    transform: translate3d(0px, 1px, 0) scale(1.075);
+  }
+  100% {
+    transform: translate3d(8px, -4px, 0) scale(1.065);
+  }
+}
+
+.animate-courier-drive {
+  animation: courierDrive 10s linear infinite;
+  will-change: transform;
+}
+
+/* AVG Bus: smooth highway cruising float */
+@keyframes busCruise {
+  0% {
+    transform: translate3d(10px, -3px, 0) scale(1.07);
+  }
+  25% {
+    transform: translate3d(0px, 0px, 0) scale(1.085);
+  }
+  50% {
+    transform: translate3d(-10px, 3px, 0) scale(1.095);
+  }
+  75% {
+    transform: translate3d(0px, -1px, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(10px, -3px, 0) scale(1.07);
+  }
+}
+
+.animate-bus-cruise {
+  animation: busCruise 11s linear infinite;
+  will-change: transform;
+}
+
+/* Smooth wheel rotation for AVG Courier & AVG Bus */
+@keyframes wheelSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.animate-wheel-spin {
+  animation: wheelSpin 1.35s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.animate-wheel-spin-fast {
+  animation: wheelSpin 1.05s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Smooth road & route speed dashes */
+@keyframes roadFlow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -220;
+  }
+}
+
+.animate-road-flow {
+  animation: roadFlow 3.4s linear infinite;
+}
+
+.animate-road-flow-fast {
+  animation: roadFlow 2.1s linear infinite;
+}
+
+/* AVG Global: graceful orbital float & continuous 360-degree meridian sweep */
+@keyframes globeFloat {
+  0% {
+    transform: translate3d(0px, -7px, 0) scale(1.06);
+  }
+  25% {
+    transform: translate3d(7px, 0px, 0) scale(1.078);
+  }
+  50% {
+    transform: translate3d(0px, 7px, 0) scale(1.09);
+  }
+  75% {
+    transform: translate3d(-7px, 0px, 0) scale(1.074);
+  }
+  100% {
+    transform: translate3d(0px, -7px, 0) scale(1.06);
+  }
+}
+
+.animate-globe-float {
+  animation: globeFloat 12s linear infinite;
+  will-change: transform;
+}
+
+@keyframes globeMeridians {
+  0% {
+    transform: scaleX(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scaleX(0.28);
+    opacity: 0.82;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0.45;
+  }
+}
+
+.animate-globe-meridians {
+  animation: globeMeridians 7.5s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes orbitFlow {
+  from {
+    stroke-dashoffset: 375;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-orbit-flow {
+  animation: orbitFlow 4.8s linear infinite;
+}
+
+.animate-orbit-flow-reverse {
+  animation: orbitFlow 6s linear infinite reverse;
+}
+
+/* AVG Pay: graceful weightless card & payment hover */
+@keyframes payFloat {
+  0% {
+    transform: translate3d(0px, -7px, 0) scale(1.06);
+  }
+  25% {
+    transform: translate3d(6px, -1px, 0) scale(1.075);
+  }
+  50% {
+    transform: translate3d(0px, 6px, 0) scale(1.085);
+  }
+  75% {
+    transform: translate3d(-6px, -1px, 0) scale(1.07);
+  }
+  100% {
+    transform: translate3d(0px, -7px, 0) scale(1.06);
+  }
+}
+
+.animate-pay-float {
+  animation: payFloat 11s linear infinite;
+  will-change: transform;
+}
+
+@keyframes nfcWave {
+  0%, 100% {
+    opacity: 0.15;
+    transform: scale(0.92);
+  }
+  45% {
+    opacity: 0.9;
+    transform: scale(1.06);
+  }
+  80% {
+    opacity: 0.22;
+    transform: scale(1.14);
+  }
+}
+
+.animate-nfc-wave {
+  animation: nfcWave 2.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+.animate-nfc-wave-delay {
+  animation: nfcWave 2.8s ease-in-out 0.34s infinite;
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+.animate-nfc-wave-delay-2 {
+  animation: nfcWave 2.8s ease-in-out 0.68s infinite;
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+@keyframes successPulse {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 0.88;
+    transform: scale(1.12);
+  }
+}
+
+.animate-success-pulse {
+  animation: successPulse 3.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Primetech, Hero Network & Super Stockist fiber/route data streams */
+@keyframes dataStream {
+  from {
+    stroke-dashoffset: 320;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-data-stream {
+  animation: dataStream 3.6s linear infinite;
+}
+
+@keyframes beaconPing {
+  0%, 100% {
+    opacity: 0.32;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 0.88;
+    transform: scale(1.2);
+  }
+}
+
+.animate-beacon-ping {
+  animation: beaconPing 3.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes storeShimmer {
+  0%, 100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.78;
+  }
+}
+
+.animate-store-shimmer {
+  animation: storeShimmer 5.2s ease-in-out infinite;
+}
+
+/* ── Central Taluk Super Stockist: Road-Aligned Circular Container Truck Loop ── */
+@keyframes containerLoopA {
+  0% {
+    transform: translate(1395px, 452px) scale(0.95);
+    opacity: 0;
+  }
+  3% {
+    transform: translate(1360px, 470px) scale(0.95);
+    opacity: 1;
+  }
+  15% {
+    transform: translate(1215px, 548px) scale(0.96);
+    opacity: 1;
+  }
+  28% {
+    transform: translate(1055px, 634px) scale(0.95);
+    opacity: 1;
+  }
+  38% {
+    transform: translate(992px, 584px) scale(0.92);
+    opacity: 1;
+  }
+  45% {
+    transform: translate(956px, 548px) scale(0.9);
+    opacity: 1;
+  }
+  56% {
+    transform: translate(878px, 578px) scale(0.91);
+    opacity: 1;
+  }
+  65% {
+    transform: translate(816px, 610px) scale(0.93);
+    opacity: 1;
+  }
+  75% {
+    transform: translate(912px, 626px) scale(0.94);
+    opacity: 1;
+  }
+  83% {
+    transform: translate(1015px, 628px) scale(0.95);
+    opacity: 1;
+  }
+  88% {
+    transform: translate(1078px, 658px) scale(0.96);
+    opacity: 1;
+  }
+  97% {
+    transform: translate(1355px, 510px) scale(0.96);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(1395px, 488px) scale(0.95);
+    opacity: 0;
+  }
+}
+
+/* Front-3/4 cab view active on down-left (0-27%, 45-64%) and down-right (65-87%) legs */
+@keyframes containerFrontVis {
+  0%, 26.5% { opacity: 1; }
+  28.5%, 43.5% { opacity: 0; }
+  45.5%, 86.5% { opacity: 1; }
+  88.5%, 100% { opacity: 0; }
+}
+
+/* Rear-3/4 cab-away view active on up-left (28-44%) and up-right (88-100%) legs */
+@keyframes containerRearVis {
+  0%, 26.5% { opacity: 0; }
+  28.5%, 43.5% { opacity: 1; }
+  45.5%, 86.5% { opacity: 0; }
+  88.5%, 100% { opacity: 1; }
+}
+
+/* Horizontal mirror keeping vertical walls 100% upright across all 4 isometric directions */
+@keyframes containerMirror {
+  0%, 27% { transform: scaleX(1); }
+  28%, 44% { transform: scaleX(-1); }
+  45%, 64% { transform: scaleX(1); }
+  65%, 87% { transform: scaleX(-1); }
+  88%, 100% { transform: scaleX(1); }
+}
+
+.animate-container-loop-a {
+  animation: containerLoopA 14s linear infinite;
+  will-change: transform, opacity;
+}
+
+.animate-container-mirror-a {
+  animation: containerMirror 14s steps(1, end) infinite;
+  transform-origin: 0 0;
+}
+
+.animate-container-front-a {
+  animation: containerFrontVis 14s linear infinite;
+}
+
+.animate-container-rear-a {
+  animation: containerRearVis 14s linear infinite;
+}
+
+.animate-container-loop-b {
+  animation: containerLoopA 14s linear -7s infinite;
+  will-change: transform, opacity;
+}
+
+.animate-container-mirror-b {
+  animation: containerMirror 14s steps(1, end) -7s infinite;
+  transform-origin: 0 0;
+}
+
+.animate-container-front-b {
+  animation: containerFrontVis 14s linear -7s infinite;
+}
+
+.animate-container-rear-b {
+  animation: containerRearVis 14s linear -7s infinite;
+}
+
+/* ── Panchayat Local Stockist: Road-Aligned Delivery Scooty Loop (Departs & Returns to Exact Spot) ── */
+@keyframes scootyDeliveryTrip {
+  0%, 10% {
+    transform: translate(848px, 566px) scale(1);
+    opacity: 0;
+  }
+  12% {
+    transform: translate(848px, 566px) scale(1);
+    opacity: 1;
+  }
+  18% {
+    transform: translate(804px, 624px) scale(1.01);
+    opacity: 1;
+  }
+  24% {
+    transform: translate(728px, 696px) scale(1.03);
+    opacity: 1;
+  }
+  32% {
+    transform: translate(550px, 636px) scale(1);
+    opacity: 1;
+  }
+  40% {
+    transform: translate(345px, 554px) scale(0.96);
+    opacity: 1;
+  }
+  47% {
+    transform: translate(165px, 482px) scale(0.93);
+    opacity: 1;
+  }
+  52% {
+    transform: translate(132px, 504px) scale(0.94);
+    opacity: 1;
+  }
+  60% {
+    transform: translate(345px, 574px) scale(0.97);
+    opacity: 1;
+  }
+  68% {
+    transform: translate(550px, 656px) scale(1.01);
+    opacity: 1;
+  }
+  74% {
+    transform: translate(728px, 710px) scale(1.03);
+    opacity: 1;
+  }
+  80% {
+    transform: translate(865px, 650px) scale(1.01);
+    opacity: 1;
+  }
+  84% {
+    transform: translate(926px, 616px) scale(1);
+    opacity: 1;
+  }
+  89% {
+    transform: translate(848px, 566px) scale(1);
+    opacity: 1;
+  }
+  91%, 100% {
+    transform: translate(848px, 566px) scale(1);
+    opacity: 0;
+  }
+}
+
+/* Front-3/4 scooty active on down-left departure (0-24%), down-right return road (52-74%), and final parking (88-100%) */
+@keyframes scootyFrontVis {
+  0%, 23% { opacity: 1; }
+  25%, 51% { opacity: 0; }
+  53%, 73.5% { opacity: 1; }
+  75%, 87.5% { opacity: 0; }
+  88.5%, 100% { opacity: 1; }
+}
+
+/* Rear-3/4 scooty active on up-left front road (24-52%) and up-right return road + pull-in (74-88%) */
+@keyframes scootyRearVis {
+  0%, 23% { opacity: 0; }
+  25%, 51% { opacity: 1; }
+  53%, 73.5% { opacity: 0; }
+  75%, 87.5% { opacity: 1; }
+  88.5%, 100% { opacity: 0; }
+}
+
+/* Horizontal mirror keeping vertical geometry crisp on all 4 isometric road directions */
+@keyframes scootyMirror {
+  0%, 24% { transform: scaleX(1); }
+  25%, 51.5% { transform: scaleX(-1); }
+  52%, 74% { transform: scaleX(-1); }
+  75%, 83.5% { transform: scaleX(1); }
+  84%, 88% { transform: scaleX(-1); }
+  88.5%, 100% { transform: scaleX(1); }
+}
+
+/* Seamlessly hides static parked scooty while the animated scooty is out on delivery */
+@keyframes scootySpotMask {
+  0%, 10.5% {
+    opacity: 0;
+  }
+  12.5%, 88.5% {
+    opacity: 1;
+  }
+  90.5%, 100% {
+    opacity: 0;
+  }
+}
+
+.animate-scooty-trip {
+  animation: scootyDeliveryTrip 12s linear infinite;
+  will-change: transform, opacity;
+}
+
+.animate-scooty-mirror {
+  animation: scootyMirror 12s steps(1, end) infinite;
+  transform-origin: 0 0;
+}
+
+.animate-scooty-front {
+  animation: scootyFrontVis 12s linear infinite;
+}
+
+.animate-scooty-rear {
+  animation: scootyRearVis 12s linear infinite;
+}
+
+.animate-scooty-spot-mask {
+  animation: scootySpotMask 12s linear infinite;
+  will-change: opacity;
+}
+
+/* ── AVG Courier Attached Scene: Delivery Boy Realistic Walking & Loading Parcel to Van ── */
+@keyframes courierBoyWalk {
+  0% {
+    transform: translate(-30px, 0px) rotate(-0.4deg);
+    opacity: 0;
+  }
+  7% {
+    transform: translate(-18px, -2.6px) rotate(0.9deg);
+    opacity: 1;
+  }
+  15% {
+    transform: translate(-4px, 0.5px) rotate(0.1deg);
+    opacity: 1;
+  }
+  23% {
+    transform: translate(10px, -3.4px) rotate(1.3deg);
+    opacity: 1;
+  }
+  31% {
+    transform: translate(24px, 0.5px) rotate(0.2deg);
+    opacity: 1;
+  }
+  39% {
+    transform: translate(38px, -3.4px) rotate(1.4deg);
+    opacity: 1;
+  }
+  47% {
+    transform: translate(50px, 0.4px) rotate(0.3deg);
+    opacity: 1;
+  }
+  55% {
+    transform: translate(60px, -2.4px) rotate(1.2deg);
+    opacity: 1;
+  }
+  63% {
+    transform: translate(66px, 0.5px) rotate(0.5deg);
+    opacity: 1;
+  }
+  72% {
+    transform: translate(70px, 4.2px) rotate(2.6deg);
+    opacity: 1;
+  }
+  81% {
+    transform: translate(68px, 2.2px) rotate(1.4deg);
+    opacity: 1;
+  }
+  91% {
+    transform: translate(66px, 0px) rotate(0.2deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-30px, 0px) rotate(-0.4deg);
+    opacity: 0;
+  }
+}
+
+@keyframes courierBoyShadow {
+  0% {
+    transform: translate(-30px, 0px) scaleX(0.94);
+    opacity: 0;
+  }
+  7% {
+    transform: translate(-18px, 0px) scaleX(1.02);
+    opacity: 0.72;
+  }
+  23% {
+    transform: translate(10px, 0px) scaleX(0.95);
+    opacity: 0.65;
+  }
+  39% {
+    transform: translate(38px, 0px) scaleX(0.95);
+    opacity: 0.65;
+  }
+  55% {
+    transform: translate(60px, 0px) scaleX(1);
+    opacity: 0.7;
+  }
+  72% {
+    transform: translate(70px, 0px) scaleX(1.08);
+    opacity: 0.82;
+  }
+  81% {
+    transform: translate(68px, 0px) scaleX(1.04);
+    opacity: 0.76;
+  }
+  91% {
+    transform: translate(66px, 0px) scaleX(0.96);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-30px, 0px) scaleX(0.94);
+    opacity: 0;
+  }
+}
+
+@keyframes courierVanLoad {
+  0%, 67%, 100% {
+    transform: translate(0px, 0px);
+  }
+  73% {
+    transform: translate(0px, 1.9px);
+  }
+  79% {
+    transform: translate(0px, -0.5px);
+  }
+  84% {
+    transform: translate(0px, 0px);
+  }
+}
+
+@keyframes courierVanLight {
+  0%, 68%, 86%, 100% {
+    opacity: 0.12;
+  }
+  74%, 80% {
+    opacity: 0.85;
+  }
+}
+
+.animate-courier-boy-walk {
+  animation: courierBoyWalk 7.2s ease-in-out infinite;
+  transform-origin: 72px 228px;
+  will-change: transform, opacity;
+}
+
+.animate-courier-boy-shadow {
+  animation: courierBoyShadow 7.2s ease-in-out infinite;
+  transform-origin: 70px 233px;
+  will-change: transform, opacity;
+}
+
+.animate-courier-van-load {
+  animation: courierVanLoad 7.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-courier-van-light {
+  animation: courierVanLight 7.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-iso-float,
+  .animate-photo-flow,
+  .animate-silk-sheen,
+  .animate-hero-orb,
+  .animate-hero-orb-slow,
+  .animate-courier-drive,
+  .animate-bus-cruise,
+  .animate-wheel-spin,
+  .animate-wheel-spin-fast,
+  .animate-road-flow,
+  .animate-road-flow-fast,
+  .animate-globe-float,
+  .animate-globe-meridians,
+  .animate-orbit-flow,
+  .animate-orbit-flow-reverse,
+  .animate-pay-float,
+  .animate-nfc-wave,
+  .animate-nfc-wave-delay,
+  .animate-nfc-wave-delay-2,
+  .animate-success-pulse,
+  .animate-data-stream,
+  .animate-beacon-ping,
+  .animate-store-shimmer,
+  .animate-container-loop-a,
+  .animate-container-mirror-a,
+  .animate-container-front-a,
+  .animate-container-rear-a,
+  .animate-container-loop-b,
+  .animate-container-mirror-b,
+  .animate-container-front-b,
+  .animate-container-rear-b,
+  .animate-scooty-trip,
+  .animate-scooty-mirror,
+  .animate-scooty-front,
+  .animate-scooty-rear,
+  .animate-scooty-spot-mask,
+  .animate-courier-boy-walk,
+  .animate-courier-boy-shadow,
+  .animate-courier-van-load,
+  .animate-courier-van-light {
+    animation: none !important;
+  }
+
+  .card-3d:hover {
+    transform: none;
+  }
+
+  .nav-link-underline::after {
+    transition: none;
+  }
+}
