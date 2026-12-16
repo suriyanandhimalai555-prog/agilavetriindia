@@ -1,13 +1,13 @@
 import { useState, useEffect, type MouseEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Menu, X, ArrowUpRight, Lock } from 'lucide-react';
+import { Menu, X, ArrowUpRight } from 'lucide-react';
 
 const NAV_LINKS = [
-  { label: 'About', href: '#about', id: 'about' },
-  { label: 'Vision', href: '#vision-mission', id: 'vision-mission' },
-  { label: 'Verticals', href: '#verticals', id: 'verticals' },
-  { label: 'Distribution', href: '#distribution', id: 'distribution' },
-  { label: 'Branches', href: '#branches', id: 'branches' },
+  { label: 'About', href: '/about', id: 'about' },
+  { label: 'Vision', href: '/vision', id: 'vision-mission' },
+  { label: 'Verticals', href: '/verticals', id: 'verticals' },
+  { label: 'Distribution', href: '/distribution', id: 'distribution' },
+  { label: 'Branches', href: '/branches', id: 'branches' },
 ];
 
 export const BRAND_LOGO_URL = 'https://agilavetrigroups.com/web.png';
@@ -30,11 +30,10 @@ export function BrandMark({ inverted = false }: { inverted?: boolean }) {
 }
 
 interface NavbarProps {
-  onOpenAdmin: () => void;
   onOpenInquiry: () => void;
 }
 
-export default function Navbar({ onOpenAdmin, onOpenInquiry }: NavbarProps) {
+export default function Navbar({ onOpenInquiry }: NavbarProps) {
   const prefersReducedMotion = useReducedMotion();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -47,27 +46,52 @@ export default function Navbar({ onOpenAdmin, onOpenInquiry }: NavbarProps) {
   }, []);
 
   useEffect(() => {
-    const sectionIds = NAV_LINKS.map((l) => l.id);
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
+    let frameId = 0;
 
-    if (elements.length === 0) return;
+    const updateActiveSection = () => {
+      window.cancelAnimationFrame(frameId);
+      frameId = window.requestAnimationFrame(() => {
+        const isAtPageBottom =
+          window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+        let currentSection = isAtPageBottom ? NAV_LINKS[NAV_LINKS.length - 1].id : '';
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible.length > 0) {
-          setActiveSection(visible[0].target.id);
+        for (const link of NAV_LINKS) {
+          const section = document.getElementById(link.id);
+          if (section && section.getBoundingClientRect().top <= 140) {
+            currentSection = link.id;
+          }
         }
-      },
-      { rootMargin: '-20% 0px -55% 0px', threshold: [0.05, 0.25, 0.5] }
-    );
 
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+        setActiveSection(currentSection);
+      });
+    };
+
+    const syncSectionFromPath = () => {
+      const currentLink = NAV_LINKS.find((link) => link.href === window.location.pathname);
+      if (!currentLink) {
+        setActiveSection('');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      setActiveSection(currentLink.id);
+      window.requestAnimationFrame(() => {
+        document.getElementById(currentLink.id)?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
+      });
+    };
+
+    window.addEventListener('scroll', updateActiveSection, { passive: true });
+    window.addEventListener('popstate', syncSectionFromPath);
+    syncSectionFromPath();
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      window.removeEventListener('scroll', updateActiveSection);
+      window.removeEventListener('popstate', syncSectionFromPath);
+    };
   }, []);
 
   useEffect(() => {
@@ -86,24 +110,31 @@ export default function Navbar({ onOpenAdmin, onOpenInquiry }: NavbarProps) {
     };
   }, [mobileOpen]);
 
-  const scrollToTarget = (e: MouseEvent<HTMLAnchorElement>, targetId: string) => {
+  const scrollToTarget = (
+    e: MouseEvent<HTMLAnchorElement>,
+    targetId: string,
+    path?: string
+  ) => {
     e.preventDefault();
     setMobileOpen(false);
     if (targetId === 'top') {
+      if (window.location.pathname !== '/') {
+        window.history.pushState({}, '', '/');
+      }
+      setActiveSection('');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
+    if (path && window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+    }
+    setActiveSection(targetId);
     window.requestAnimationFrame(() => {
       const targetEl = document.getElementById(targetId);
       if (targetEl) {
         targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     });
-  };
-
-  const handleAdminClick = () => {
-    setMobileOpen(false);
-    onOpenAdmin();
   };
 
   const handleInquiryClick = () => {
@@ -141,7 +172,7 @@ export default function Navbar({ onOpenAdmin, onOpenInquiry }: NavbarProps) {
               <a
                 key={link.href}
                 href={link.href}
-                onClick={(e) => scrollToTarget(e, link.id)}
+                onClick={(e) => scrollToTarget(e, link.id, link.href)}
                 data-active={isActive ? 'true' : 'false'}
                 className={`nav-link-underline text-sm font-medium transition-colors whitespace-nowrap shrink-0 py-1 ${
                   isActive
@@ -155,17 +186,8 @@ export default function Navbar({ onOpenAdmin, onOpenInquiry }: NavbarProps) {
           })}
         </nav>
 
-        {/* Zone 3: Login & Join Us CTA */}
+        {/* Zone 3: Join Us CTA */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={handleAdminClick}
-            className="inline-flex items-center gap-1.5 bg-royal-50 hover:bg-blue-100 text-royal-900 border border-blue-200/90 text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 sm:py-2.5 min-h-[40px] rounded-lg transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xs whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <Lock className="w-3.5 h-3.5 text-royal-700 shrink-0" />
-            <span>Login</span>
-          </button>
-
           <button
             type="button"
             onClick={handleInquiryClick}
@@ -217,7 +239,7 @@ export default function Navbar({ onOpenAdmin, onOpenInquiry }: NavbarProps) {
                     <a
                       key={link.href}
                       href={link.href}
-                      onClick={(e) => scrollToTarget(e, link.id)}
+                      onClick={(e) => scrollToTarget(e, link.id, link.href)}
                       className={`px-3.5 py-3 min-h-[46px] flex items-center justify-between rounded-lg text-sm font-medium transition-colors ${
                         isActive
                           ? 'bg-royal-50 text-royal-800 font-semibold'
@@ -230,14 +252,6 @@ export default function Navbar({ onOpenAdmin, onOpenInquiry }: NavbarProps) {
                   );
                 })}
                 <div className="pt-3 mt-2 border-t border-slate-100 space-y-2.5">
-                  <button
-                    type="button"
-                    onClick={handleAdminClick}
-                    className="flex items-center justify-center gap-2 w-full min-h-[48px] bg-royal-50 hover:bg-blue-100 text-royal-900 border border-blue-200 text-sm font-semibold px-4 py-3 rounded-lg transition-colors cursor-pointer"
-                  >
-                    <Lock className="w-4 h-4 text-royal-700" />
-                    <span>Login</span>
-                  </button>
                   <button
                     type="button"
                     onClick={handleInquiryClick}

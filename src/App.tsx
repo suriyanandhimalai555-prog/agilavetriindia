@@ -8,7 +8,6 @@ import { MotionConfig } from 'motion/react';
 import SplashScreen from './components/layout/SplashScreen';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
-import AdminPortalPage from './components/admin/AdminPortalPage';
 import InquiryPage from './components/sections/InquiryPage';
 import type { PartnerType } from './components/sections/InquiryFormCard';
 import { ScrollProgressBar } from './components/ui/ScrollReveal';
@@ -18,39 +17,40 @@ import VerticalsExplorer from './components/sections/VerticalsExplorer';
 import DistributionModelSection from './components/sections/DistributionModelSection';
 import BranchNetworkSection from './components/sections/BranchNetworkSection';
 
-type ActiveView = 'site' | 'portal' | 'inquiry';
+type ActiveView = 'site' | 'inquiry';
 
 function detectActiveView(): ActiveView {
   const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
   const hash = window.location.hash.toLowerCase();
-  if (path === '/portal' || path === '/admin' || hash === '#portal' || hash === '#admin') {
-    return 'portal';
-  }
   if (path === '/inquiry' || path === '/join-us' || hash === '#inquiry' || hash === '#join-us') {
     return 'inquiry';
   }
   return 'site';
 }
 
+function detectInitialActiveView(): ActiveView {
+  const navigationEntry = window.performance.getEntriesByType('navigation')[0] as
+    | PerformanceNavigationTiming
+    | undefined;
+
+  if (
+    navigationEntry?.type === 'reload' &&
+    (window.location.pathname !== '/' || window.location.search || window.location.hash)
+  ) {
+    window.history.replaceState({}, '', '/');
+    window.scrollTo(0, 0);
+  }
+
+  return detectActiveView();
+}
+
 export default function App() {
-  const [activeView, setActiveView] = useState<ActiveView>(() => detectActiveView());
-  const [showSplash, setShowSplash] = useState<boolean>(() => detectActiveView() === 'site');
+  const [activeView, setActiveView] = useState<ActiveView>(() => detectInitialActiveView());
+  const [showSplash, setShowSplash] = useState<boolean>(() => activeView === 'site');
   const [inquiryPartnerType, setInquiryPartnerType] = useState<PartnerType>(
     'Super Stockist / Franchise Partner'
   );
   const [focusedVertical, setFocusedVertical] = useState<{ id: string; seq: number } | null>(null);
-  // Executive Portal Bearer token lives strictly in React memory (never persisted in browser storage)
-  const [adminToken, setAdminToken] = useState<string | null>(null);
-
-  const navigateToAdmin = useCallback(() => {
-    if (window.location.pathname !== '/portal') {
-      window.history.pushState({}, '', '/portal');
-    }
-    setActiveView('portal');
-    setShowSplash(false);
-    window.scrollTo({ top: 0 });
-  }, []);
-
   const navigateToInquiry = useCallback((partnerType?: PartnerType) => {
     setInquiryPartnerType(partnerType ?? 'Super Stockist / Franchise Partner');
     if (window.location.pathname !== '/inquiry') {
@@ -64,8 +64,6 @@ export default function App() {
   const navigateToSite = useCallback(() => {
     if (
       window.location.pathname !== '/' ||
-      window.location.hash === '#portal' ||
-      window.location.hash === '#admin' ||
       window.location.hash === '#inquiry' ||
       window.location.hash === '#join-us'
     ) {
@@ -103,13 +101,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      {activeView === 'portal' ? (
-        <AdminPortalPage
-          authToken={adminToken}
-          onAuthTokenChange={setAdminToken}
-          onBackToSite={navigateToSite}
-        />
-      ) : activeView === 'inquiry' ? (
+      {activeView === 'inquiry' ? (
         <InquiryPage
           initialMode="business"
           initialPartnerType={inquiryPartnerType}
@@ -120,7 +112,7 @@ export default function App() {
           {showSplash && <SplashScreen onComplete={() => setShowSplash(false)} />}
           <ScrollProgressBar />
           <div className="min-h-screen bg-white text-slate-900 flex flex-col">
-            <Navbar onOpenAdmin={navigateToAdmin} onOpenInquiry={() => navigateToInquiry()} />
+            <Navbar onOpenInquiry={() => navigateToInquiry()} />
             <main className="flex-1 overflow-x-clip">
               <HeroSection ready={!showSplash} onOpenInquiry={() => navigateToInquiry()} />
               <CompanyAndEcosystem onOpenInquiry={navigateToInquiry} />

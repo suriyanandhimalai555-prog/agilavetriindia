@@ -8,11 +8,7 @@ import {
   MessageSquareText,
 } from 'lucide-react';
 import { BRANCH_REGIONS, BUSINESS_VERTICALS } from '../../data/agilavetriData';
-import {
-  submitBusinessInquiry,
-  submitCustomerQuery,
-  type InquiryCategory,
-} from '../../services/inquiryStore';
+import type { InquiryCategory } from '../../services/inquiryStore';
 
 export type PartnerType =
   | 'Super Stockist / Franchise Partner'
@@ -84,6 +80,13 @@ const INITIAL_CUSTOMER_FORM: CustomerFormState = {
   message: '',
 };
 
+function createReferenceCode(): string {
+  const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  return `AVG-${Array.from({ length: 6 }, () =>
+    characters.charAt(Math.floor(Math.random() * characters.length))
+  ).join('')}`;
+}
+
 interface InquiryFormCardProps {
   initialMode?: InquiryCategory;
   initialPartnerType?: PartnerType;
@@ -106,19 +109,14 @@ export default function InquiryFormCard({
   }));
   const [customerForm, setCustomerForm] = useState<CustomerFormState>(INITIAL_CUSTOMER_FORM);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedInfo, setSubmittedInfo] = useState<{
     ref: string;
-    category: InquiryCategory;
-    name: string;
-    summary: string;
+    whatsappUrl: string;
   } | null>(null);
 
   const switchMode = (mode: InquiryCategory) => {
     setActiveMode(mode);
     setErrors({});
-    setSubmitError(null);
   };
 
   const toggleVertical = (name: string) => {
@@ -183,116 +181,104 @@ export default function InquiryFormCard({
     return Object.keys(nextErrors).length === 0;
   };
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    setSubmitError(null);
 
-    if (activeMode === 'business') {
-      if (!validateBusiness()) return;
-      setIsSubmitting(true);
-      try {
-        const saved = await submitBusinessInquiry({
-          fullName: businessForm.fullName.trim(),
-          phone: businessForm.phone.trim(),
-          email: businessForm.email.trim(),
-          partnerType: businessForm.partnerType,
-          region: businessForm.region,
-          location: businessForm.location.trim(),
-          selectedVerticals: businessForm.selectedVerticals,
-          notes: businessForm.notes.trim(),
-        });
-        setSubmittedInfo({
-          ref: saved.referenceCode,
-          category: 'business',
-          name: saved.fullName,
-          summary: `${saved.partnerType} · ${saved.location}, ${saved.region}`,
-        });
-      } catch (err) {
-        setSubmitError(
-          err instanceof Error ? err.message : 'Unable to submit right now. Please try again.'
-        );
-      } finally {
-        setIsSubmitting(false);
-      }
+    if (activeMode === 'business' ? !validateBusiness() : !validateCustomer()) return;
+
+    const referenceCode = createReferenceCode();
+    const message =
+      activeMode === 'business'
+        ? [
+            'New Business Inquiry',
+            `Reference Code: ${referenceCode}`,
+            `Full Name: ${businessForm.fullName.trim()}`,
+            `Phone / WhatsApp: ${businessForm.phone.trim()}`,
+            `Email Address: ${businessForm.email.trim()}`,
+            `Partnership / Business Role: ${businessForm.partnerType}`,
+            `State / Region: ${businessForm.region}`,
+            `District / Taluk / City: ${businessForm.location.trim()}`,
+            `Verticals of Interest: ${businessForm.selectedVerticals.join(', ')}`,
+            `Business Idea / Background Notes: ${businessForm.notes.trim()}`,
+          ].join('\n')
+        : [
+            'New Business Inquiry',
+            `Reference Code: ${referenceCode}`,
+            `Full Name: ${customerForm.fullName.trim()}`,
+            `Phone / WhatsApp: ${customerForm.phone.trim()}`,
+            `Email Address: ${customerForm.email.trim()}`,
+            `Client Type: ${customerForm.clientType}`,
+            `City / Location: ${customerForm.location.trim()}`,
+            `Related Topic / Vertical: ${customerForm.topic}`,
+            `Question Subject: ${customerForm.subject.trim()}`,
+            `Question / Doubt Details: ${customerForm.message.trim()}`,
+          ].join('\n');
+    const whatsappUrl = `https://wa.me/919187112123?text=${encodeURIComponent(message)}`;
+
+    const whatsappWindow = window.open(whatsappUrl, '_blank');
+    if (whatsappWindow === null) {
+      window.location.href = whatsappUrl;
     } else {
-      if (!validateCustomer()) return;
-      setIsSubmitting(true);
-      try {
-        const saved = await submitCustomerQuery({
-          fullName: customerForm.fullName.trim(),
-          phone: customerForm.phone.trim(),
-          email: customerForm.email.trim(),
-          clientType: customerForm.clientType,
-          location: customerForm.location.trim(),
-          topic: customerForm.topic,
-          subject: customerForm.subject.trim(),
-          message: customerForm.message.trim(),
-        });
-        setSubmittedInfo({
-          ref: saved.referenceCode,
-          category: 'customer',
-          name: saved.fullName,
-          summary: `${saved.topic} · "${saved.subject}"`,
-        });
-      } catch (err) {
-        setSubmitError(
-          err instanceof Error ? err.message : 'Unable to submit right now. Please try again.'
-        );
-      } finally {
-        setIsSubmitting(false);
-      }
+      whatsappWindow.opener = null;
     }
+    setSubmittedInfo({ ref: referenceCode, whatsappUrl });
   };
 
   const handleReset = () => {
-    setBusinessForm(INITIAL_BUSINESS_FORM);
+    setBusinessForm({
+      ...INITIAL_BUSINESS_FORM,
+      partnerType: initialPartnerType ?? INITIAL_BUSINESS_FORM.partnerType,
+      region:
+        initialPartnerType === 'UAE PRO Services Client'
+          ? 'United Arab Emirates'
+          : INITIAL_BUSINESS_FORM.region,
+    });
     setCustomerForm(INITIAL_CUSTOMER_FORM);
     setErrors({});
-    setSubmitError(null);
     setSubmittedInfo(null);
+    setActiveMode(initialMode);
   };
 
   return (
     <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-8 lg:p-10 card-3d">
       {submittedInfo ? (
         <div className="py-8 text-center max-w-md mx-auto">
-          <div className="w-14 h-14 rounded-2xl bg-royal-50 text-royal-700 border border-blue-200 flex items-center justify-center mx-auto">
+          <div className="w-14 h-14 rounded-2xl bg-green-50 text-green-700 border border-green-200 flex items-center justify-center mx-auto">
             <CheckCircle2 className="w-7 h-7" />
           </div>
-          <p className="mt-5 font-mono text-xs font-bold uppercase tracking-wider text-royal-700">
-            Reference &middot; {submittedInfo.ref}
-          </p>
           <h3 className="font-display text-2xl font-bold text-royal-950 mt-2">
-            {submittedInfo.category === 'business'
-              ? 'Business Inquiry Recorded'
-              : 'Customer Query Recorded'}
+            Your form has been submitted
           </h3>
-          <p className="mt-3 text-sm text-slate-600 leading-relaxed">
-            Thank you, <span className="font-semibold text-slate-900">{submittedInfo.name}</span>.
-            Your submission has been logged under{' '}
-            <span className="font-semibold text-royal-800">
-              {submittedInfo.category === 'business'
-                ? 'Business & Franchise Inquiries'
-                : 'Customer Questions & Doubts'}
-            </span>
-            .
+          <p className="mt-3 font-mono text-xs font-bold uppercase tracking-wider text-royal-700">
+            Reference Code: {submittedInfo.ref}
           </p>
-
-          <div className="mt-5 p-4 rounded-xl bg-slate-50 border border-slate-200 text-left">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Summary
-            </p>
-            <p className="text-sm font-medium text-royal-900 mt-1">{submittedInfo.summary}</p>
-          </div>
+          <p className="mt-3 text-sm text-slate-600 leading-relaxed">
+            WhatsApp has opened with your inquiry. Please tap Send to complete your submission.
+          </p>
 
           <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                const whatsappWindow = window.open(submittedInfo.whatsappUrl, '_blank');
+                if (whatsappWindow === null) {
+                  window.location.href = submittedInfo.whatsappUrl;
+                } else {
+                  whatsappWindow.opener = null;
+                }
+              }}
+              className="inline-flex items-center justify-center gap-2 px-5 py-4 min-h-[56px] rounded-lg border border-slate-200 hover:border-royal-300 text-royal-900 text-base font-semibold transition-colors cursor-pointer w-full sm:w-auto"
+            >
+              <MessageSquareText className="w-4 h-4" />
+              <span>Open WhatsApp again</span>
+            </button>
             <button
               type="button"
               onClick={handleReset}
               className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-royal-700 hover:bg-royal-800 text-white text-sm font-semibold transition-colors cursor-pointer w-full sm:w-auto"
             >
               <RotateCcw className="w-4 h-4" />
-              <span>Submit Another Query</span>
+              <span>Submit another inquiry</span>
             </button>
             {onBackToSite && (
               <button
@@ -559,20 +545,11 @@ export default function InquiryFormCard({
                 />
               </div>
 
-              {submitError && (
-                <div className="rounded-lg bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-medium text-red-700">
-                  {submitError}
-                </div>
-              )}
-
               <button
                 type="submit"
-                disabled={isSubmitting}
-                className="w-full inline-flex items-center justify-center gap-2 bg-royal-700 hover:bg-royal-800 disabled:opacity-60 text-white font-semibold text-sm sm:text-base px-6 py-3.5 min-h-[48px] rounded-lg transition-colors shadow-sm cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 bg-royal-700 hover:bg-royal-800 text-white font-semibold text-sm sm:text-base px-6 py-3.5 min-h-[48px] rounded-lg transition-colors shadow-sm cursor-pointer"
               >
-                <span>
-                  {isSubmitting ? 'Submitting Inquiry...' : 'Submit Business Inquiry'}
-                </span>
+                <span>Submit Business Inquiry</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </>
@@ -778,20 +755,11 @@ export default function InquiryFormCard({
                 {errors.message && <p className="text-xs text-red-600 mt-1">{errors.message}</p>}
               </div>
 
-              {submitError && (
-                <div className="rounded-lg bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-medium text-red-700">
-                  {submitError}
-                </div>
-              )}
-
               <button
                 type="submit"
-                disabled={isSubmitting}
-                className="w-full inline-flex items-center justify-center gap-2 bg-royal-700 hover:bg-royal-800 disabled:opacity-60 text-white font-semibold text-sm sm:text-base px-6 py-3.5 min-h-[48px] rounded-lg transition-colors shadow-sm cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 bg-royal-700 hover:bg-royal-800 text-white font-semibold text-sm sm:text-base px-6 py-3.5 min-h-[48px] rounded-lg transition-colors shadow-sm cursor-pointer"
               >
-                <span>
-                  {isSubmitting ? 'Submitting Question...' : 'Submit Question / Doubt'}
-                </span>
+                <span>Submit Question / Doubt</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </>

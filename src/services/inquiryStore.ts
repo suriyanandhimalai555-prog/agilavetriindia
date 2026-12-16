@@ -62,132 +62,58 @@ export class ApiError extends Error {
   }
 }
 
-async function parseJsonOrThrow<T>(res: Response): Promise<T> {
-  let payload: unknown = null;
-  try {
-    payload = await res.json();
-  } catch {
-    payload = null;
-  }
-  if (!res.ok) {
-    const msg =
-      payload && typeof payload === 'object' && 'error' in payload && typeof payload.error === 'string'
-        ? payload.error
-        : 'Request failed. Please try again.';
-    throw new ApiError(msg, res.status);
-  }
-  return payload as T;
+function portalUnavailable(): never {
+  throw new ApiError('Executive Portal is unavailable.', 503);
 }
 
-// ── Public Inquiry Submission ────────────────────────────────────────────────
-export async function submitBusinessInquiry(
-  payload: Omit<BusinessInquiryRecord, 'id' | 'referenceCode' | 'category' | 'status' | 'createdAt'>
-): Promise<BusinessSubmissionReceipt> {
-  const res = await fetch('/api/inquiries', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ category: 'business', ...payload }),
-  });
-  return parseJsonOrThrow<BusinessSubmissionReceipt>(res);
-}
-
-export async function submitCustomerQuery(
-  payload: Omit<CustomerQueryRecord, 'id' | 'referenceCode' | 'category' | 'status' | 'createdAt'>
-): Promise<CustomerSubmissionReceipt> {
-  const res = await fetch('/api/inquiries', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ category: 'customer', ...payload }),
-  });
-  return parseJsonOrThrow<CustomerSubmissionReceipt>(res);
-}
-
-// ── Executive Portal Authentication API ──────────────────────────────────────
 export async function fetchAdminAuthStatus(): Promise<AdminAuthStatus> {
-  const res = await fetch('/api/admin/auth/status');
-  return parseJsonOrThrow<AdminAuthStatus>(res);
+  return portalUnavailable();
 }
 
 export async function setupInitialAdminCredentials(
-  userId: string,
-  password: string
+  _userId: string,
+  _password: string
 ): Promise<{ token: string; mode: string; userId: string }> {
-  const res = await fetch('/api/admin/auth/setup', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ userId, password }),
-  });
-  return parseJsonOrThrow<{ token: string; mode: string; userId: string }>(res);
+  return portalUnavailable();
 }
 
 export async function loginAdmin(
-  userId: string,
-  password: string
+  _userId: string,
+  _password: string
 ): Promise<{ token: string; mode: string; userId: string }> {
-  const res = await fetch('/api/admin/auth/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ userId, password }),
-  });
-  return parseJsonOrThrow<{ token: string; mode: string; userId: string }>(res);
+  return portalUnavailable();
 }
 
-export async function logoutAdmin(token: string): Promise<void> {
-  await fetch('/api/admin/auth/logout', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}` },
-  });
+export async function logoutAdmin(_token: string): Promise<void> {
+  portalUnavailable();
 }
 
 export async function changeAdminCredentials(
-  token: string,
-  currentPassword: string,
-  newPassword: string,
-  newUserId?: string
+  _token: string,
+  _currentPassword: string,
+  _newPassword: string,
+  _newUserId?: string
 ): Promise<{ ok: boolean; token: string; userId: string }> {
-  const res = await fetch('/api/admin/auth/change-password', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({ currentPassword, newPassword, newUserId }),
-  });
-  return parseJsonOrThrow<{ ok: boolean; token: string; userId: string }>(res);
+  return portalUnavailable();
 }
 
-// ── Protected Executive Portal Inquiry Management API ────────────────────────
 export async function fetchAdminInquiries(
-  token: string
+  _token: string
 ): Promise<{ records: InquiryRecord[]; userId: string }> {
-  const res = await fetch('/api/admin/inquiries', {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  return parseJsonOrThrow<{ records: InquiryRecord[]; userId: string }>(res);
+  return portalUnavailable();
 }
 
 export async function updateAdminInquiryStatus(
-  token: string,
-  id: string,
-  status: InquiryStatus
+  _token: string,
+  _id: string,
+  _status: InquiryStatus
 ): Promise<InquiryRecord[]> {
-  const res = await fetch(`/api/admin/inquiries/${encodeURIComponent(id)}`, {
-    method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({ status }),
-  });
-  const data = await parseJsonOrThrow<{ records: InquiryRecord[] }>(res);
-  return data.records;
+  return portalUnavailable();
 }
 
-export async function deleteAdminInquiry(token: string, id: string): Promise<InquiryRecord[]> {
-  const res = await fetch(`/api/admin/inquiries/${encodeURIComponent(id)}`, {
-    method: 'DELETE',
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  const data = await parseJsonOrThrow<{ records: InquiryRecord[] }>(res);
-  return data.records;
+export async function deleteAdminInquiry(
+  _token: string,
+  _id: string
+): Promise<InquiryRecord[]> {
+  return portalUnavailable();
 }

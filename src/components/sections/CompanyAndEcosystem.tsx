@@ -58,7 +58,7 @@ export default function CompanyAndEcosystem({ onOpenInquiry }: CompanyAndEcosyst
             </FadeSlideUp>
             <TextReveal
               as="h2"
-              text="Structured systems built for enduring regional commerce."
+              text="Structured systems built for enduring regional commerce"
               className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-royal-950 leading-tight"
             />
             <FadeSlideUp delay={0.14}>
