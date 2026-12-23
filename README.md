@@ -1,20 +1,67 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Agilavetri India
 
-# Run and deploy your AI Studio app
+**Official Website – Agilavetri India**
 
-This contains everything you need to run your app locally.
+## About
 
-View your app in AI Studio: https://ai.studio/apps/c5656ca9-6a92-4fd8-b20d-ad189dc6b55f
+Agilavetri India is a corporate website project developed to showcase the company's business activities, services, information, and updates.
 
-## Run Locally
+## Technologies
 
-**Prerequisites:**  Node.js
+- React
+- TypeScript
+- CSS
+- Vite
 
+## Getting Started
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+### Prerequisites
+
+- Node.js
+- npm
+
+### Installation
+
+1. Clone the repository:
+
+```bash
+git clone https://github.com/suriyanandhimalai555-prog/agilavetriindia.git
+```
+
+2. Open the project folder:
+
+```bash
+cd agilavetriindia
+```
+
+3. Install dependencies:
+
+```bash
+npm install
+```
+
+4. Start the development server:
+
+```bash
+npm run dev
+```
+
+## Production Build
+
+```bash
+npm run build
+```
+
+The production files will be available in the `dist` folder.
+
+## Deployment
+
+The website can be deployed using a web hosting provider.
+
+## Repository
+
+https://github.com/suriyanandhimalai555-prog/agilavetriindia
+
+---
+
+© 2026 Agilavetri India. All Rights Reserved.
